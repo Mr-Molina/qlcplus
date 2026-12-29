@@ -34,13 +34,18 @@ Button
     padding: 0
     topPadding: 0
     bottomPadding: 0
+    leftPadding: Math.max(6, Math.round(height * 0.24))
+    rightPadding: Math.max(6, Math.round(height * 0.28))
 
+    Accessible.name: entryText
+
+    property bool compact: false
     property string imgSource: ""
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: UISettings.fgLight
     property string entryText: ""
-    property real mFontSize: UISettings.textSizeDefault * 0.70
-    property int iconSize: imgSource ? height - 4 - topPadding - bottomPadding : 0
+    property real mFontSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.88))
+    property int iconSize: imgSource ? Math.max(16, height - 12 - topPadding - bottomPadding) : 0
     property int iconRotation: 0
 
     property Gradient bgGradient: defBgGradient
@@ -49,6 +54,28 @@ Button
     property color checkedColor: UISettings.toolbarSelectionMain
 
     signal rightClicked
+
+    ToolTip
+    {
+        visible: control.compact && control.entryText && control.hovered
+        text: control.entryText
+        delay: 350
+        timeout: 5000
+        background: Rectangle
+        {
+            color: UISettings.bgStrong
+            border.width: 1
+            border.color: UISettings.borderColorDark
+            radius: 4
+        }
+        contentItem: Text
+        {
+            text: control.entryText
+            color: UISettings.fgMain
+            font.family: UISettings.robotoFontName
+            font.pixelSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.88))
+        }
+    }
 
     Gradient
     {
@@ -72,14 +99,12 @@ Button
         Row
         {
             id: entryContents
-            width: btnIcon.width + btnLabel.width
-            spacing: 4
+            spacing: control.compact ? 0 : UISettings.uiSpacing
 
             Image
             {
                 id: btnIcon
-                visible: control.imgSource
-                x: 2
+                visible: control.imgSource && !control.faSource
                 anchors.verticalCenter: parent.verticalCenter
                 height: control.iconSize
                 width: control.iconSize
@@ -95,28 +120,19 @@ Button
                 anchors.verticalCenter: parent.verticalCenter
                 color: faColor
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: control.height * 0.80
+                font.pixelSize: Math.max(14, Math.round(control.height * 0.46))
                 text: faSource
             }
 
             RobotoText
             {
                 id: btnLabel
+                visible: !control.compact && control.entryText.length > 0
                 height: control.height
                 label: control.entryText
                 fontSize: control.mFontSize
-                fontBold: true
-
-                Rectangle
-                {
-                    id: selRect
-                    y: parent.height - height - 2
-                    height: UISettings.listItemHeight * 0.1
-                    width: parent.width
-                    radius: height / 2
-                    color: checked ? checkedColor : "transparent"
-
-                }
+                fontBold: control.checked
+                labelColor: control.checked ? UISettings.fgMain : UISettings.fgLight
             }
         }
 
@@ -124,7 +140,19 @@ Button
         Rectangle
         {
             gradient: pressed ? pressedGradient : ((checked || hovered) ? selGradient : bgGradient)
-            opacity: enabled ? 1 : 0.3
+            border.width: control.visualFocus ? 1 : 0
+            border.color: UISettings.highlight
+            opacity: enabled ? 1 : 0.35
+
+            Rectangle
+            {
+                id: selRect
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 2
+                color: control.checked ? checkedColor : "transparent"
+            }
         }
 
 

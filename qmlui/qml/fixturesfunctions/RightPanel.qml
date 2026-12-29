@@ -278,9 +278,12 @@ SidePanel
         ColumnLayout
         {
             anchors.horizontalCenter: parent.horizontalCenter
-            height: parent.height
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: UISettings.uiSpacing
+            anchors.bottomMargin: UISettings.uiSpacing
             width: iconSize
-            spacing: 3
+            spacing: Math.max(2, Math.round(UISettings.uiSpacing * 0.5))
 
             IconButton
             {
@@ -288,7 +291,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/functions.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_cubes
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Function Manager")
                 checkable: true
                 onToggled:
@@ -310,8 +315,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_stopwatch
-                faColor: "turquoise"
+                faColor: "#58A6FF"
                 tooltip: qsTr("Timing Settings")
                 checkable: true
                 onToggled:
@@ -328,11 +334,19 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_hat_wizard
-                faColor: "yellow"
+                faColor: UISettings.selection
                 tooltip: qsTr("Show Wizard")
                 visible: qlcplus.accessMask & App.AC_FunctionEditing
                 onClicked: mainView.openShowWizard()
+            }
+
+            Rectangle
+            {
+                Layout.fillWidth: true
+                height: 1
+                color: UISettings.borderColorDark
             }
 
             IconButton
@@ -342,8 +356,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_plus
-                faColor: "limegreen"
+                faColor: UISettings.activeDropArea
                 tooltip: qsTr("Add a new function")
                 checkable: true
 
@@ -374,8 +389,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_minus
-                faColor: "crimson"
+                faColor: "#F85149"
                 tooltip: qsTr("Delete the selected functions")
                 counter: selectedItemsCount && !functionManager.isEditing
                 onClicked: confirmDeleteSelectedItems()
@@ -411,7 +427,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/rename.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_pen
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Rename the selected items")
                 counter: selectedItemsCount && !functionManager.isEditing
                 onClicked:
@@ -433,6 +451,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_clone
                 faColor: UISettings.fgMain
                 tooltip: qsTr("Clone the selected functions")
@@ -445,6 +464,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_sitemap
                 faColor: UISettings.fgLight
                 tooltip: qsTr("Show function usage")
@@ -462,7 +482,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/autostart.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_flag
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Set/Unset autostart function")
                 counter: functionManager.selectedFunctionCount
                 onClicked:
@@ -479,6 +501,7 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_play
                 faColor: UISettings.fgMain
                 tooltip: qsTr("Function Preview")
@@ -496,11 +519,20 @@ SidePanel
                 color: "transparent"
             }
 
+            Rectangle
+            {
+                Layout.fillWidth: true
+                height: 1
+                color: UISettings.borderColorDark
+            }
+
             IconButton
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/multiple.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_check_double
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Toggle multiple item selection")
                 visible: inShowManager
                 checkable: true
@@ -517,7 +549,9 @@ SidePanel
                 z: 2
                 width: iconSize
                 height: iconSize
-                faSource: FontAwesome.fa_xmark
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_rotate_left
+                faColor: UISettings.fgLight
                 tooltip: qsTr("Reset dump channels") + " (CTRL+R)"
                 onClicked: contextManager.resetDumpValues()
             }

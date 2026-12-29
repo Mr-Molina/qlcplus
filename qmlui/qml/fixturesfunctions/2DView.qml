@@ -26,7 +26,7 @@ import "."
 Rectangle
 {
     anchors.fill: parent
-    color: "black"
+    color: UISettings.bgStronger
     clip: true
 
     property string contextName: "2D"
@@ -192,14 +192,13 @@ Rectangle
             {
                 var context = getContext("2d")
                 context.globalAlpha = 1.0
-                context.strokeStyle = "#5F5F5F"
+                context.strokeStyle = "#262B36"
                 context.fillStyle = "transparent"
                 context.lineWidth = 1
 
                 context.beginPath()
                 context.clearRect(0, 0, width, height)
                 context.fillRect(0, 0, width, height)
-                context.rect(xOffset, yOffset, width - (xOffset * 2), height - (yOffset * 2))
 
                 // draw the view grid
                 for (var vl = 1; vl < twoDView.gridSize.width; vl++)
@@ -217,6 +216,10 @@ Rectangle
 
                 context.closePath()
                 context.stroke()
+
+                // subtle outer stage frame
+                context.strokeStyle = "#3A4252"
+                context.strokeRect(xOffset, yOffset, width - (xOffset * 2), height - (yOffset * 2))
             }
 
             MouseArea
@@ -428,6 +431,72 @@ Rectangle
          * shift the item down by the space taken by the groups bar. This is
          * done with a transform to leave the selection arithmetic untouched */
         transform: Translate { y: twoDView.y }
+    }
+
+    Rectangle
+    {
+        id: emptyStateCard
+        visible: fixtureManager && fixtureManager.fixturesCount === 0
+        anchors.centerIn: parent
+        z: 4
+        width: Math.min(parent.width - 48, 360)
+        implicitHeight: emptyCol.implicitHeight + 36
+        radius: 8
+        color: UISettings.bgStrong
+        border.width: 1
+        border.color: UISettings.borderColorDark
+
+        Column
+        {
+            id: emptyCol
+            anchors.centerIn: parent
+            width: parent.width - 40
+            spacing: 10
+
+            Text
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                font.family: UISettings.fontAwesomeFontName
+                font.pixelSize: 28
+                color: UISettings.fgMedium
+                text: FontAwesome.fa_lightbulb
+            }
+
+            Text
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("No fixtures in this workspace")
+                color: UISettings.fgMain
+                font.family: UISettings.robotoFontName
+                font.pixelSize: Math.max(14, Math.round(UISettings.textSizeDefault * 1.15))
+                font.bold: true
+            }
+
+            Text
+            {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: qsTr("Add fixtures to arrange and control them on the 2D stage.")
+                color: UISettings.fgLight
+                font.family: UISettings.robotoFontName
+                font.pixelSize: Math.max(12, Math.round(UISettings.textSizeDefault * 0.9))
+            }
+
+            GenericButton
+            {
+                anchors.horizontalCenter: parent.horizontalCenter
+                visible: qlcplus.accessMask & App.AC_FixtureEditing
+                label: qsTr("Add Fixtures")
+                bgColor: UISettings.highlight
+                hoverColor: "#4493F8"
+                border.width: 0
+                radius: 4
+                fontSize: Math.max(12, Math.round(UISettings.textSizeDefault * 0.92))
+                height: Math.max(30, UISettings.listItemHeight)
+                onClicked: fixtureAndFunctions.openAddFixtures()
+            }
+        }
     }
 
     PopupMonitor

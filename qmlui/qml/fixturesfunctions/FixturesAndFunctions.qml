@@ -95,6 +95,11 @@ Rectangle
         contextManager.currentSubContext = ctx
     }
 
+    function openAddFixtures()
+    {
+        leftPanel.openAddFixtures()
+    }
+
     LeftPanel
     {
         id: leftPanel
@@ -132,8 +137,9 @@ Rectangle
         {
             id: viewToolbar
             width: parent.width
-            height: UISettings.iconSizeMedium
+            height: Math.round(UISettings.iconSizeMedium * 1.15)
             z: 10
+            readonly property bool compactMode: width < screenPixelDensity * UISettings.scalingFactor * 200
             gradient: Gradient
             {
                 id: ffMenuGradient
@@ -141,17 +147,32 @@ Rectangle
                 GradientStop { position: 1; color: UISettings.toolbarEnd }
             }
 
+            Rectangle
+            {
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                height: 1
+                color: UISettings.borderColorDark
+                z: 2
+            }
+
             RowLayout
             {
                 id: rowLayout1
                 anchors.fill: parent
-                spacing: 5
+                anchors.leftMargin: Math.round(UISettings.uiSpacing * 0.5)
+                anchors.rightMargin: UISettings.uiSpacing
+                spacing: Math.max(2, Math.round(UISettings.uiSpacing * 0.5))
                 ButtonGroup { id: ffMenuBarGroup }
 
                 MenuBarEntry
                 {
                     id: uniView
-                    imgSource: "uniview.svg"
+                    Layout.fillHeight: true
+                    compact: viewToolbar.compactMode
+                    faSource: FontAwesome.fa_table_cells
+                    faColor: checked ? UISettings.toolbarSelectionSub : UISettings.fgLight
                     entryText: qsTr("Universe View")
                     checked: contextManager.currentSubContext === "UNIGRID"
                     checkedColor: UISettings.toolbarSelectionSub
@@ -170,8 +191,11 @@ Rectangle
                 MenuBarEntry
                 {
                     id: dmxView
+                    Layout.fillHeight: true
+                    compact: viewToolbar.compactMode
                     visible: !ViewDMX.detached
-                    imgSource: "dmxview.svg"
+                    faSource: FontAwesome.fa_chart_line
+                    faColor: checked ? UISettings.toolbarSelectionSub : UISettings.fgLight
                     entryText: qsTr("DMX View")
                     checked: contextManager.currentSubContext === "DMX"
                     checkedColor: UISettings.toolbarSelectionSub
@@ -190,8 +214,11 @@ Rectangle
                 MenuBarEntry
                 {
                     id: twodView
+                    Layout.fillHeight: true
+                    compact: viewToolbar.compactMode
                     visible: !View2D.detached
-                    imgSource: "2dview.svg"
+                    faSource: FontAwesome.fa_display
+                    faColor: checked ? UISettings.toolbarSelectionSub : UISettings.fgLight
                     entryText: qsTr("2D View")
                     checked: contextManager.currentSubContext === "2D"
                     checkedColor: UISettings.toolbarSelectionSub
@@ -210,8 +237,11 @@ Rectangle
                 MenuBarEntry
                 {
                     id: threedView
+                    Layout.fillHeight: true
+                    compact: viewToolbar.compactMode
                     visible: !View3D.detached && Qt.platform.os !== "android" && Qt.platform.os !== "ios"
-                    imgSource: "3dview.svg"
+                    faSource: FontAwesome.fa_cube
+                    faColor: checked ? UISettings.toolbarSelectionSub : UISettings.fgLight
                     entryText: qsTr("3D View")
                     checked: contextManager.currentSubContext === "3D"
                     checkedColor: UISettings.toolbarSelectionSub
@@ -240,9 +270,10 @@ Rectangle
                 CustomComboBox
                 {
                     id: viewUniverseCombo
-                    implicitWidth: UISettings.bigItemHeight * 2
-                    height: viewToolbar.height - 4
-                    anchors.margins: 1
+                    Layout.preferredWidth: Math.max(130, Math.round(UISettings.bigItemHeight * 1.6))
+                    Layout.preferredHeight: Math.max(24, viewToolbar.height - 8)
+                    Layout.alignment: Qt.AlignVCenter
+                    Layout.leftMargin: UISettings.uiSpacing
                     model: ioManager.universesListModel
                     currValue: contextManager.universeFilter
 
@@ -258,9 +289,10 @@ Rectangle
 
                 ZoomItem
                 {
-                    width: UISettings.iconSizeMedium * 2
-                    implicitHeight: viewToolbar.height - 2
-                    fontColor: UISettings.bgStrong
+                    Layout.preferredWidth: Math.max(56, Math.round(viewToolbar.height * 2.0))
+                    Layout.preferredHeight: Math.max(24, viewToolbar.height - 8)
+                    Layout.alignment: Qt.AlignVCenter
+                    fontColor: UISettings.fgMain
                     onZoomOutClicked: previewLoader.item.setZoom(-0.5)
                     onZoomInClicked: previewLoader.item.setZoom(0.5)
                 }
@@ -268,10 +300,13 @@ Rectangle
                 IconButton
                 {
                     id: settingsButton
-                    implicitHeight: viewToolbar.height - 2
+                    Layout.preferredWidth: Math.max(24, viewToolbar.height - 8)
+                    Layout.preferredHeight: Math.max(24, viewToolbar.height - 8)
+                    Layout.alignment: Qt.AlignVCenter
+                    bgColor: UISettings.bgControl
                     checkable: true
                     tooltip: qsTr("Show/hide the view settings")
-                    faColor: "white"
+                    faColor: UISettings.fgMain
                     faSource: FontAwesome.fa_bars
                     onToggled: previewLoader.item.showSettings(checked)
                 }

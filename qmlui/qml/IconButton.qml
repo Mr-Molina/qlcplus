@@ -36,19 +36,21 @@ Button
     rightPadding: 0
 
     property int counter: 1
-    property color bgColor: UISettings.bgLight
-    property color hoverColor: UISettings.hover
+    property color bgColor: UISettings.bgControl
+    property color hoverColor: UISettings.bgLight
     property color pressColor: UISettings.highlightPressed
     property color checkedColor: UISettings.highlight
 
     property alias border: contentBody.border
     property alias radius: contentBody.radius
     property string imgSource: ""
-    property int imgMargins: 6
+    property int imgMargins: Math.max(6, Math.round(Math.min(width, height) * 0.20))
     property string faSource: ""
-    property color faColor: UISettings.bgStrong
+    property color faColor: UISettings.fgMain
 
     property string tooltip: ""
+
+    Accessible.name: tooltip
 
     onCounterChanged:
     {
@@ -62,8 +64,9 @@ Button
     Rectangle
     {
         anchors.fill: parent
-        color: "black"
-        opacity: 0.6
+        color: UISettings.bgStronger
+        opacity: 0.55
+        radius: contentBody.radius
         visible: !parent.enabled
     }
 
@@ -71,21 +74,24 @@ Button
     {
         visible: tooltip && hovered
         text: tooltip
-        delay: 1000
+        delay: 350
         timeout: 5000
         background:
             Rectangle
             {
-                color: UISettings.bgMedium
+                color: UISettings.bgStrong
                 border.width: 1
-                border.color: UISettings.bgLight
+                border.color: UISettings.borderColorDark
+                radius: 4
             }
         contentItem:
             Text
             {
-              text: tooltip
-              color: "white"
-          }
+                text: tooltip
+                color: UISettings.fgMain
+                font.family: UISettings.robotoFontName
+                font.pixelSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.88))
+            }
     }
 
     contentItem:
@@ -95,9 +101,9 @@ Button
             Image
             {
                 id: btnIcon
-                visible: imgSource ? true : false
+                visible: imgSource && !faSource
                 anchors.centerIn: parent
-                width: Math.min(control.width - imgMargins, control.height - imgMargins)
+                width: Math.max(12, Math.min(control.width - imgMargins, control.height - imgMargins))
                 height: width
                 source: imgSource
                 sourceSize: Qt.size(width, height)
@@ -110,7 +116,7 @@ Button
                 anchors.centerIn: parent
                 color: faColor
                 font.family: UISettings.fontAwesomeFontName
-                font.pixelSize: control.height * 0.70
+                font.pixelSize: Math.max(12, Math.round(Math.min(control.width, control.height) * 0.50))
                 text: faSource
             }
         }
@@ -120,9 +126,9 @@ Button
         {
             id: contentBody
             color: bgColor
-            radius: 5
-            border.color: "#1D1D1D"
-            border.width: 2
+            radius: 4
+            border.color: control.visualFocus ? UISettings.highlight : (bgColor.a === 0 && !hovered && !checked && !control.pressed ? "transparent" : UISettings.borderColorDark)
+            border.width: control.visualFocus ? 2 : 1
 
             states: [
                 State

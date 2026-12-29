@@ -28,10 +28,10 @@ import "."
 Popup
 {
     id: menuRoot
-    padding: 0
+    padding: 4
 
     property var submenuItem: null
-    property int flagSize: UISettings.iconSizeDefault * 1.5
+    property int flagSize: 22
 
     /** On small screens (7 inches or below) there is not enough vertical space
       * for the whole menu, so the file entries are grouped into a "File" submenu */
@@ -293,9 +293,9 @@ Popup
     background:
         Rectangle
         {
-            //radius: 2
+            radius: 6
             border.width: 1
-            border.color: UISettings.bgStronger
+            border.color: UISettings.borderColorDark
             color: UISettings.bgStrong
         }
 
@@ -309,7 +309,7 @@ Popup
     {
         id: fileMenu
         parent: menuRoot.contentItem
-        x: actionsMenuEntries.width
+        x: actionsMenuEntries.width + 4
         y: fileMenuEntry.y
         // stay open while the recent files list, which belongs to one of the
         // entries inside here, is the active submenu
@@ -320,6 +320,7 @@ Popup
     Column
     {
         id: actionsMenuEntries
+        width: 248
 
         /* On small screens the file entries are moved into this submenu.
            NOTE: the whole group is reparented as a single item on purpose.
@@ -329,9 +330,10 @@ Popup
         {
             id: fileMenuEntry
             visible: menuRoot.compactMode
-            height: visible ? iconHeight + 6 : 0
-            imgSource: "qrc:/fileopen.svg"
+            height: visible ? Math.max(28, iconHeight + 12) : 0
+            faSource: FontAwesome.fa_folder_open
             entryText: qsTr("File")
+            hasSubmenu: true
             onEntered: submenuItem = fileMenu
 
             onClicked:
@@ -344,13 +346,15 @@ Popup
         Column
         {
             id: fileEntries
+            width: parent.width
             parent: menuRoot.compactMode ? fileMenu.contentItem : actionsMenuEntries
 
             ContextMenuEntry
             {
                 id: fileNew
-                imgSource: "qrc:/filenew.svg"
+                faSource: FontAwesome.fa_file_circle_plus
                 entryText: qsTr("New project")
+                shortcutText: "Ctrl+N"
                 onClicked:
                 {
                     handleNewAction()
@@ -362,14 +366,16 @@ Popup
             ContextMenuEntry
             {
                 id: fileOpen
-                imgSource: "qrc:/fileopen.svg"
+                faSource: FontAwesome.fa_folder_open
                 entryText: qsTr("Open file")
+                shortcutText: "Ctrl+O"
+                hasSubmenu: qlcplus.recentFiles && qlcplus.recentFiles.length > 0
                 onClicked:
                 {
                     handleOpenAction()
                     menuRoot.close()
                 }
-                onEntered: fileEntryEntered(recentMenu)
+                onEntered: fileEntryEntered((qlcplus.recentFiles && qlcplus.recentFiles.length > 0) ? recentMenu : null)
 
                 SubMenu
                 {
@@ -410,8 +416,9 @@ Popup
             ContextMenuEntry
             {
                 id: fileSave
-                imgSource: "qrc:/filesave.svg"
+                faSource: FontAwesome.fa_floppy_disk
                 entryText: qsTr("Save project")
+                shortcutText: "Ctrl+S"
                 onEntered: fileEntryEntered(null)
 
                 onClicked:
@@ -424,8 +431,9 @@ Popup
             ContextMenuEntry
             {
                 id: fileSaveAs
-                imgSource: "qrc:/filesaveas.svg"
+                faSource: FontAwesome.fa_file_pen
                 entryText: qsTr("Save project as...")
+                shortcutText: "Ctrl+Shift+S"
                 onEntered: fileEntryEntered(null)
 
                 onClicked:
@@ -438,7 +446,7 @@ Popup
             ContextMenuEntry
             {
                 id: fileImport
-                imgSource: "qrc:/import.svg"
+                faSource: FontAwesome.fa_file_import
                 entryText: qsTr("Import from project")
                 onEntered: fileEntryEntered(null)
 
@@ -465,9 +473,23 @@ Popup
             }
         }
 
+        Item
+        {
+            width: parent.width
+            height: 9
+            Rectangle
+            {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 8
+                width: parent.width - 16
+                height: 1
+                color: UISettings.borderColorDark
+            }
+        }
+
         RowLayout
         {
-            height: UISettings.iconSizeDefault
+            height: Math.max(30, UISettings.listItemHeight + 4)
             width: parent.width
             spacing: 0
 
@@ -475,8 +497,9 @@ Popup
             {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                imgSource: "qrc:/undo.svg"
+                faSource: FontAwesome.fa_rotate_left
                 entryText: qsTr("Undo")
+                tooltip: qsTr("Undo") + " (Ctrl+Z)"
                 onEntered: submenuItem = null
 
                 onClicked:
@@ -485,12 +508,20 @@ Popup
                     tardis.undoAction()
                 }
             }
+            Rectangle
+            {
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: parent.height - 10
+                Layout.alignment: Qt.AlignVCenter
+                color: UISettings.borderColorDark
+            }
             ContextMenuEntry
             {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                imgSource: "qrc:/redo.svg"
+                faSource: FontAwesome.fa_rotate_right
                 entryText: qsTr("Redo")
+                tooltip: qsTr("Redo") + " (Ctrl+Shift+Z)"
                 onEntered: submenuItem = null
 
                 onClicked:
@@ -500,13 +531,27 @@ Popup
                 }
             }
         }
+
+        Item
+        {
+            width: parent.width
+            height: 9
+            Rectangle
+            {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 8
+                width: parent.width - 16
+                height: 1
+                color: UISettings.borderColorDark
+            }
+        }
+
         ContextMenuEntry
         {
             id: netEntry
-            imgSource: "qrc:/network.svg"
-            //faSource: FontAwesome.fa_network_wired
-            //faColor: "darkseagreen"
+            faSource: FontAwesome.fa_network_wired
             entryText: qsTr("Network")
+            hasSubmenu: true
             onEntered: submenuItem = networkMenu
 
             onClicked:
@@ -525,10 +570,12 @@ Popup
                 Column
                 {
                     id: networkColumn
+                    width: 180
 
                     ContextMenuEntry
                     {
                         id: startServer
+                        faSource: FontAwesome.fa_diagram_project
                         entryText: qsTr("Server setup")
 
                         onClicked:
@@ -547,6 +594,7 @@ Popup
                     ContextMenuEntry
                     {
                         id: connectToServer
+                        faSource: FontAwesome.fa_right_left
                         entryText: qsTr("Client setup")
 
                         onClicked:
@@ -567,7 +615,7 @@ Popup
 
         ContextMenuEntry
         {
-            imgSource: "qrc:/diptool.svg"
+            faSource: FontAwesome.fa_hashtag
             entryText: qsTr("Address tool")
             onEntered: submenuItem = null
             onClicked:
@@ -591,7 +639,7 @@ Popup
         ContextMenuEntry
         {
             id: uiConfig
-            imgSource: "qrc:/configure.svg"
+            faSource: FontAwesome.fa_sliders
             entryText: qsTr("UI Settings")
             onEntered: submenuItem = null
             onClicked:
@@ -601,12 +649,27 @@ Popup
             }
         }
 
+        Item
+        {
+            width: parent.width
+            height: 9
+            Rectangle
+            {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 8
+                width: parent.width - 16
+                height: 1
+                color: UISettings.borderColorDark
+            }
+        }
+
         ContextMenuEntry
         {
             id: fullScreen
             faSource: FontAwesome.fa_maximize
             faColor: UISettings.fgLight
             entryText: qsTr("Toggle fullscreen")
+            shortcutText: "Ctrl+F11"
             onEntered: submenuItem = null
             onClicked:
             {
@@ -619,8 +682,9 @@ Popup
         {
             id: langEntry
             faSource: FontAwesome.fa_earth_europe
-            faColor: "deepskyblue"
+            faColor: "#58A6FF"
             entryText: qsTr("Language")
+            hasSubmenu: true
             onEntered: submenuItem = languageMenu
 
             onClicked:
@@ -641,7 +705,7 @@ Popup
                 {
                     id: languageColumn
                     columns: 2
-                    columnSpacing: 0
+                    columnSpacing: 4
                     rowSpacing: 0
 
                     ContextMenuEntry
@@ -649,6 +713,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ca.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Catalan")
                         onClicked: setLanguage("ca_ES")
                     }
@@ -657,6 +722,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_nl.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Dutch")
                         onClicked: setLanguage("nl_NL")
                     }
@@ -665,6 +731,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_uk_us.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("English")
                         onClicked: setLanguage("en_EN")
                     }
@@ -673,6 +740,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_fr.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("French")
                         onClicked: setLanguage("fr_FR")
                     }
@@ -681,6 +749,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_de.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("German")
                         onClicked: setLanguage("de_DE")
                     }
@@ -689,6 +758,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_it.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Italian")
                         onClicked: setLanguage("it_IT")
                     }
@@ -697,6 +767,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_jp.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Japanese")
                         onClicked: setLanguage("ja_JP")
                     }
@@ -705,6 +776,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_pl.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Polish")
                         onClicked: setLanguage("pl_PL")
                     }
@@ -713,6 +785,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ru.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Russian")
                         onClicked: setLanguage("ru_RU")
                     }
@@ -721,6 +794,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_es.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Spanish")
                         onClicked: setLanguage("es_ES")
                     }
@@ -729,6 +803,7 @@ Popup
                         Layout.fillWidth: true
                         imgSource: "qrc:/flag_ua.svg"
                         iconWidth: flagSize
+                        iconHeight: 15
                         entryText: qsTr("Ukrainian")
                         onClicked: setLanguage("uk_UA")
                     }
@@ -740,7 +815,7 @@ Popup
         {
             id: info
             faSource: FontAwesome.fa_circle_info
-            faColor: "skyblue"
+            faColor: "#58A6FF"
             entryText: qsTr("About")
             onEntered: submenuItem = null
             onClicked:

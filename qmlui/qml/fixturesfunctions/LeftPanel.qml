@@ -51,6 +51,16 @@ SidePanel
         restorePanel(state.source, state.width)
     }
 
+    function openAddFixtures()
+    {
+        if (!fxEditor.checked)
+        {
+            fxEditor.checked = true
+            loaderSource = "qrc:/FixtureBrowser.qml"
+            animatePanel(true)
+        }
+    }
+
     onContentLoaded: (item, ID) =>
     {
         item.width = Qt.binding(function() { return leftSidePanel.width - collapseWidth })
@@ -72,10 +82,13 @@ SidePanel
         ColumnLayout
         {
             anchors.horizontalCenter: parent.horizontalCenter
-            height: parent.height
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.topMargin: UISettings.uiSpacing
+            anchors.bottomMargin: UISettings.uiSpacing
             width: iconSize
             z: 2
-            spacing: 3
+            spacing: Math.max(2, Math.round(UISettings.uiSpacing * 0.5))
 
             IconButton
             {
@@ -83,7 +96,9 @@ SidePanel
                 visible: qlcplus.accessMask & App.AC_FixtureEditing
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/fixture.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_circle_plus
+                faColor: UISettings.activeDropArea
                 tooltip: qsTr("Add Fixtures")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -94,16 +109,6 @@ SidePanel
                         loaderSource = "qrc:/FixtureBrowser.qml"
                     animatePanel(checked)
                 }
-
-                Image
-                {
-                    x: parent.width - width - 3
-                    y: 3
-                    width: parent.height / 3
-                    height: width
-                    source: "qrc:/add.svg"
-                    sourceSize: Qt.size(width, height)
-                }
             }
 
             IconButton
@@ -111,7 +116,9 @@ SidePanel
                 id: grpEditor
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/group.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_object_group
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Fixture Groups")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -134,7 +141,9 @@ SidePanel
                 id: paletteEditor
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/palette.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_bookmark
+                faColor: UISettings.selection
                 tooltip: qsTr("Palettes")
                 ButtonGroup.group: fxManagerGroup
                 autoExclusive: false
@@ -147,13 +156,22 @@ SidePanel
                 }
             }
 
+            Rectangle
+            {
+                Layout.fillWidth: true
+                height: 1
+                color: UISettings.borderColorDark
+            }
+
             IconButton
             {
                 id: intToolButton
                 objectName: "capIntensity"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/intensity.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_sun
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Intensity")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -189,7 +207,9 @@ SidePanel
                 objectName: "capShutter"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/shutter.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_circle_half_stroke
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Shutter")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -222,7 +242,9 @@ SidePanel
                 objectName: "capPosition"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/position.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_crosshairs
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Position")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -250,7 +272,9 @@ SidePanel
                 objectName: "capColor"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/color.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_palette
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Color")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -293,7 +317,9 @@ SidePanel
                 objectName: "capColorWheel"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/colorwheel.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_circle_dot
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Color Wheel")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -324,7 +350,9 @@ SidePanel
                 objectName: "capGobos"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/gobo.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_star
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Gobos")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -355,7 +383,9 @@ SidePanel
                 objectName: "capBeam"
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/beam.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_bullseye
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Beam")
                 counter: 0
                 ButtonGroup.group: capabilitiesGroup
@@ -387,11 +417,20 @@ SidePanel
                 color: "transparent"
             }
 
+            Rectangle
+            {
+                Layout.fillWidth: true
+                height: 1
+                color: UISettings.borderColorDark
+            }
+
             IconButton
             {
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 faSource: FontAwesome.fa_bolt
+                faColor: UISettings.selection
                 tooltip: qsTr("Highlight")
                 counter: contextManager.selectedFixturesCount
                 onClicked: contextManager.highlightFixtureSelection()
@@ -406,9 +445,11 @@ SidePanel
                 visible: fixtureAndFunctions.currentView === "3D"
                 width: iconSize
                 height: iconSize
+                bgColor: "transparent"
                 checkable: true
                 checked: contextManager ? contextManager.positionPicking : false
                 faSource: FontAwesome.fa_crosshairs
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Pick a 3D point") + " (CTRL+P)"
                 onToggled: contextManager.positionPicking = checked
             }
@@ -417,7 +458,9 @@ SidePanel
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/multiple.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_check_double
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Toggle multiple item selection")
                 checkable: true
                 checked: contextManager ? contextManager.multipleSelection : false
@@ -428,7 +471,9 @@ SidePanel
             {
                 width: iconSize
                 height: iconSize
-                imgSource: "qrc:/selectall.svg"
+                bgColor: "transparent"
+                faSource: FontAwesome.fa_table_cells
+                faColor: UISettings.fgMain
                 tooltip: qsTr("Select/Deselect all fixtures") + " (CTRL+A)"
                 onClicked: contextManager.toggleFixturesSelection()
             }
