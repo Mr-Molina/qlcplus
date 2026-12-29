@@ -18,23 +18,24 @@
 */
 
 import QtQuick
+import QtQuick.Controls.Basic
 
 import "."
 
 Rectangle
 {
     id: itemRoot
-    implicitWidth: UISettings.iconSizeDefault * 2
-    implicitHeight: UISettings.iconSizeDefault
+    implicitWidth: UISettings.iconSizeDefault * 1.8
+    implicitHeight: UISettings.iconSizeMedium
 
-    color: UISettings.bgLight
+    color: UISettings.bgControl
 
-    border.color: "#1D1D1D"
-    border.width: 2
-    radius: 5
+    border.color: UISettings.borderColorDark
+    border.width: 1
+    radius: 4
     clip: true
 
-    property color fontColor: "white"
+    property color fontColor: UISettings.fgMain
 
     signal zoomInClicked
     signal zoomOutClicked
@@ -44,15 +45,15 @@ Rectangle
         width: parent.width / 2
         height: parent.height
         color: zoMouseArea.pressed ? UISettings.highlight :
-                                     (zoMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+                                     (zoMouseArea.containsMouse ? UISettings.bgLight : "transparent")
+        radius: 4
 
         Text
         {
             anchors.centerIn: parent
             color: fontColor
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: parent.height * 0.75
+            font.pixelSize: Math.max(12, Math.round(parent.height * 0.48))
             text: FontAwesome.fa_magnifying_glass_minus
         }
         MouseArea
@@ -60,18 +61,25 @@ Rectangle
             id: zoMouseArea
             anchors.fill: parent
             hoverEnabled: true
+            Accessible.name: qsTr("Zoom out")
             onClicked: itemRoot.zoomOutClicked()
+        }
+        ToolTip
+        {
+            visible: zoMouseArea.containsMouse
+            text: qsTr("Zoom out")
+            delay: 350
         }
     }
 
     // vertical divider
     Rectangle
     {
-        x: (parent.width / 2) - 2
+        x: Math.round(parent.width / 2)
         z: 2
-        width: 4
+        width: 1
         height: parent.height
-        color: fontColor
+        color: UISettings.borderColorDark
     }
 
     Rectangle
@@ -80,15 +88,15 @@ Rectangle
         width: parent.width / 2
         height: parent.height
         color: ziMouseArea.pressed ? UISettings.highlight :
-                                     (ziMouseArea.containsMouse ? UISettings.bgLighter : "transparent")
-        radius: 5
+                                     (ziMouseArea.containsMouse ? UISettings.bgLight : "transparent")
+        radius: 4
 
         Text
         {
             anchors.centerIn: parent
             color: fontColor
             font.family: UISettings.fontAwesomeFontName
-            font.pixelSize: parent.height * 0.75
+            font.pixelSize: Math.max(12, Math.round(parent.height * 0.48))
             text: FontAwesome.fa_magnifying_glass_plus
         }
         MouseArea
@@ -96,7 +104,14 @@ Rectangle
             id: ziMouseArea
             anchors.fill: parent
             hoverEnabled: true
+            Accessible.name: qsTr("Zoom in")
             onClicked: itemRoot.zoomInClicked()
+        }
+        ToolTip
+        {
+            visible: ziMouseArea.containsMouse
+            text: qsTr("Zoom in")
+            delay: 350
         }
     }
 }

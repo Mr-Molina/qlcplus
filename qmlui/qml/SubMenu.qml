@@ -40,15 +40,16 @@ import "."
  */
 Popup
 {
-    padding: 0
+    padding: 4
     closePolicy: Popup.NoAutoClose
     z: 1000
 
     background:
         Rectangle
         {
+            radius: 6
             border.width: 1
-            border.color: UISettings.bgStronger
+            border.color: UISettings.borderColorDark
             color: UISettings.bgStrong
         }
 }

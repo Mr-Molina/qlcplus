@@ -223,51 +223,70 @@ Rectangle
         x: mainView.safeLeft
         y: mainView.safeTop
         width: parent.width - mainView.safeLeft - mainView.safeRight
-        height: UISettings.iconSizeDefault
+        height: Math.round(UISettings.iconSizeDefault * 1.1)
         z: 50
+        readonly property bool compactMode: width < screenPixelDensity * UISettings.scalingFactor * 270
         gradient: Gradient
         {
             GradientStop { position: 0; color: UISettings.toolbarStartMain }
             GradientStop { position: 1; color: UISettings.toolbarEnd }
         }
 
+        Rectangle
+        {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 1
+            color: UISettings.borderColorDark
+            z: 2
+        }
+
         RowLayout
         {
-            spacing: 5
+            spacing: Math.max(2, Math.round(UISettings.uiSpacing * 0.5))
             anchors.fill: parent
+            anchors.leftMargin: Math.round(UISettings.uiSpacing * 0.5)
+            anchors.rightMargin: UISettings.uiSpacing
 
             ButtonGroup { id: menuBarGroup }
 
             MenuBarEntry
             {
                 id: actEntry
-                Layout.alignment: Qt.AlignTop
-                imgSource: "qrc:/qlcplus.svg"
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
+                faSource: FontAwesome.fa_lightbulb
+                faColor: UISettings.selection
                 entryText: qsTr("Actions")
                 onPressed: actionsMenu.open()
                 autoExclusive: false
                 checkable: false
 
-                Image
+                Rectangle
                 {
                     visible: qlcplus.docModified
-                    source: "qrc:/filesave.svg"
-                    x: 1
-                    y: parent.height - height - 1
-                    height: parent.height / 3
-                    width: height
-                    sourceSize: Qt.size(width, height)
+                    x: parent.width - width - 4
+                    y: 5
+                    width: 7
+                    height: 7
+                    radius: 4
+                    color: UISettings.selection
                 }
             }
             MenuBarEntry
             {
                 id: fnfEntry
                 property string ctxName: "FIXANDFUNC"
-                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
                 property string ctxRes: "qrc:/FixturesAndFunctions.qml"
 
                 //visible: qlcplus.accessMask & App.AC_FunctionEditing
-                imgSource: "qrc:/editor.svg"
+                faSource: FontAwesome.fa_layer_group
+                faColor: checked ? UISettings.toolbarSelectionMain : UISettings.fgLight
                 entryText: qsTr("Fixtures & Functions")
                 checked: false
                 ButtonGroup.group: menuBarGroup
@@ -280,12 +299,15 @@ Rectangle
             MenuBarEntry
             {
                 id: vcEntry
-                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
                 property string ctxName: "VC"
                 property string ctxRes: "qrc:/VirtualConsole.qml"
 
                 visible: qlcplus.accessMask & App.AC_VCControl
-                imgSource: "qrc:/virtualconsole.svg"
+                faSource: FontAwesome.fa_grip
+                faColor: checked ? UISettings.toolbarSelectionMain : UISettings.fgLight
                 entryText: qsTr("Virtual Console")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -302,12 +324,15 @@ Rectangle
             MenuBarEntry
             {
                 id: sdEntry
-                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
                 property string ctxName: "SDESK"
                 property string ctxRes: "qrc:/SimpleDesk.qml"
 
                 visible: qlcplus.accessMask & App.AC_SimpleDesk
-                imgSource: "qrc:/simpledesk.svg"
+                faSource: FontAwesome.fa_sliders
+                faColor: checked ? UISettings.toolbarSelectionMain : UISettings.fgLight
                 entryText: qsTr("Simple Desk")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -324,12 +349,15 @@ Rectangle
             MenuBarEntry
             {
                 id: smEntry
-                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
                 property string ctxName: "SHOWMGR"
                 property string ctxRes: "qrc:/ShowManager.qml"
 
                 visible: qlcplus.accessMask & App.AC_ShowManager
-                imgSource: "qrc:/showmanager.svg"
+                faSource: FontAwesome.fa_film
+                faColor: checked ? UISettings.toolbarSelectionMain : UISettings.fgLight
                 entryText: qsTr("Show Manager")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -346,12 +374,15 @@ Rectangle
             MenuBarEntry
             {
                 id: ioEntry
-                Layout.alignment: Qt.AlignTop
+                Layout.fillHeight: true
+                Layout.alignment: Qt.AlignVCenter
+                compact: mainToolbar.compactMode
                 property string ctxName: "IOMGR"
                 property string ctxRes: "qrc:/InputOutputManager.qml"
 
                 visible: qlcplus.accessMask & App.AC_InputOutput
-                imgSource: "qrc:/inputoutput.svg"
+                faSource: FontAwesome.fa_right_left
+                faColor: checked ? UISettings.toolbarSelectionMain : UISettings.fgLight
                 entryText: qsTr("Input/Output")
                 ButtonGroup.group: menuBarGroup
                 onCheckedChanged:
@@ -378,12 +409,12 @@ Rectangle
             {
                 id: sceneDump
                 z: 2
-                implicitWidth: UISettings.iconSizeDefault
-                implicitHeight: UISettings.iconSizeDefault
-                Layout.alignment: Qt.AlignTop
+                implicitWidth: Math.max(28, mainToolbar.height - 8)
+                implicitHeight: Math.max(28, mainToolbar.height - 8)
+                Layout.alignment: Qt.AlignVCenter
                 bgColor: "transparent"
-                imgSource: "qrc:/dmxdump.svg"
-                imgMargins: 10
+                faSource: FontAwesome.fa_download
+                faColor: UISettings.fgLight
                 tooltip: qsTr("Dump DMX values on a Scene")
                 counter: (qlcplus.accessMask & App.AC_FunctionEditing)
 
@@ -533,10 +564,14 @@ Rectangle
             {
                 label: "BPM: " + (ioManager.bpmNumber > 0 ? ioManager.bpmNumber : qsTr("Off"))
                 color: gsMouseArea.containsMouse ? UISettings.bgLight : "transparent"
-                fontSize: UISettings.textSizeDefault
-                Layout.alignment: Qt.AlignTop
+                radius: 4
+                leftMargin: 6
+                rightMargin: 6
+                fontSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.9))
+                labelColor: ioManager.bpmNumber > 0 ? UISettings.fgMain : UISettings.fgLight
+                Layout.alignment: Qt.AlignVCenter
                 implicitWidth: width
-                implicitHeight: parent.height
+                implicitHeight: Math.max(24, parent.height - 10)
 
                 MouseArea
                 {
@@ -559,17 +594,17 @@ Rectangle
             {
                 id: beatIndicator
                 implicitWidth: height
-                implicitHeight: parent.height * 0.5
+                implicitHeight: Math.max(10, Math.round(parent.height * 0.30))
                 Layout.alignment: Qt.AlignVCenter
                 radius: height / 2
-                border.width: 2
-                border.color: UISettings.bgMedium
+                border.width: 1
+                border.color: UISettings.borderColorDark
                 color: UISettings.fgMedium
 
                 ColorAnimation on color
                 {
                     id: cAnim
-                    from: "#00FF00"
+                    from: "#56D364"
                     to: UISettings.fgMedium
                     // half the duration of the current BPM
                     duration: ioManager.bpmNumber ? 30000 / ioManager.bpmNumber : 200
@@ -590,7 +625,7 @@ Rectangle
             // spacer
             Rectangle
             {
-                width: UISettings.iconSizeDefault / 2
+                width: Math.max(4, Math.round(UISettings.uiSpacing * 0.6))
                 color: "transparent"
             }
 
@@ -598,13 +633,14 @@ Rectangle
             IconButton
             {
                 id: stopAllButton
-                implicitWidth: UISettings.iconSizeDefault
-                implicitHeight: UISettings.iconSizeDefault
-                Layout.alignment: Qt.AlignTop
+                implicitWidth: Math.max(66, Math.round(mainToolbar.height * 1.85))
+                implicitHeight: Math.max(26, mainToolbar.height - 10)
+                Layout.alignment: Qt.AlignVCenter
                 enabled: runningCount ? true : false
-                bgColor: "transparent"
-                faSource: FontAwesome.fa_octagon
-                faColor: "red"
+                bgColor: enabled ? "#3D1819" : UISettings.bgControl
+                hoverColor: enabled ? "#5A2123" : UISettings.bgControl
+                border.color: enabled ? "#F85149" : UISettings.borderColorDark
+                faSource: ""
                 tooltip: qsTr("Stop all the running functions")
 
                 onClicked: qlcplus.stopAllFunctions()
@@ -613,19 +649,37 @@ Rectangle
 
                 onRunningCountChanged: console.log("Functions running: " + runningCount)
 
-                RobotoText
+                Row
                 {
                     anchors.centerIn: parent
-                    height: parent.height * 0.2
-                    fontSize: height
-                    label: "STOP"
+                    spacing: 5
+                    z: 2
+
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: UISettings.fontAwesomeFontName
+                        font.pixelSize: Math.max(12, Math.round(stopAllButton.height * 0.50))
+                        color: stopAllButton.enabled ? "#F85149" : UISettings.fgMedium
+                        text: FontAwesome.fa_circle_stop
+                    }
+
+                    Text
+                    {
+                        anchors.verticalCenter: parent.verticalCenter
+                        font.family: UISettings.robotoFontName
+                        font.pixelSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.85))
+                        font.bold: true
+                        color: stopAllButton.enabled ? UISettings.fgMain : UISettings.fgLight
+                        text: qsTr("STOP")
+                    }
                 }
 
                 Rectangle
                 {
-                    x: parent.width / 2
-                    y: parent.height / 2
-                    width: parent.width * 0.4
+                    x: parent.width - width - 2
+                    y: 2
+                    width: Math.max(14, Math.round(parent.height * 0.48))
                     height: width
                     color: UISettings.highlight
                     border.width: 1
@@ -633,11 +687,12 @@ Rectangle
                     radius: 3
                     clip: true
                     visible: stopAllButton.runningCount
+                    z: 3
 
                     RobotoText
                     {
                         anchors.centerIn: parent
-                        height: parent.height * 0.7
+                        height: parent.height * 0.75
                         label: stopAllButton.runningCount
                         fontSize: height
                     }

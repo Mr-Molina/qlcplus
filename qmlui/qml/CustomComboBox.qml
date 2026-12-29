@@ -277,11 +277,13 @@ ComboBox
                 id: tField
                 x: (iconImg.visible || iconFa.visible) ? iconImg.width + 5 : 0
                 height: control.height
-                width: cRect.width //control ? (control.width - control.indicator.width - parent.leftPadding) : 100
+                width: cRect.width - x - control.indicator.width - 4
+                leftPadding: 6
+                rightPadding: 4
                 enabled: control.editable
                 opacity: control.enabled ? 1 : 0.3
                 font.family: UISettings.robotoFontName
-                font.pixelSize: UISettings.textSizeDefault
+                font.pixelSize: Math.max(11, Math.round(UISettings.textSizeDefault * 0.92))
                 text: control.editable ? control.editText : control.displayText
                 color: UISettings.fgMain
                 selectedTextColor: UISettings.fgMain
@@ -304,9 +306,9 @@ ComboBox
             implicitWidth: 150
             implicitHeight: delegateHeight
             color: control.hovered ? UISettings.bgLight : UISettings.bgControl
-            border.width: 1
-            border.color: UISettings.bgStrong
-            radius: 3
+            border.width: control.visualFocus ? 2 : 1
+            border.color: control.visualFocus ? UISettings.highlight : UISettings.borderColorDark
+            radius: 4
         }
 
     popup:

@@ -542,8 +542,15 @@ void App::slotScreenChanged(QScreen *screen)
 {
     bool isLandscape = (screen->orientation() == Qt::LandscapeOrientation ||
                      screen->orientation() == Qt::InvertedLandscapeOrientation) ? true : false;
+#if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
     qreal sSize = isLandscape ? screen->size().height() : screen->size().width();
     m_pixelDensity = qMax(screen->physicalDotsPerInch() *  0.039370, sSize / 220.0);
+#else
+    // On desktop OSes, Qt already scales logical coordinates by devicePixelRatio.
+    // Using physical DPI or sSize / 220 inflates touch-sized (10mm) controls on
+    // high-resolution monitors, causing severe chrome bloat and top-bar clipping.
+    m_pixelDensity = qBound(3.4, screen->logicalDotsPerInch() * 0.039370, 4.0);
+#endif
 
     /* Determine the physical diagonal size of the screen, in inches.
      * QScreen::physicalSize is the most accurate source, but some platforms

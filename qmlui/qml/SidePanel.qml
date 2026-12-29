@@ -30,10 +30,10 @@ Rectangle
 
     property int panelAlignment: Qt.AlignRight
     property bool isOpen: false
-    property int collapseWidth: UISettings.iconSizeDefault * 1.25
+    property int collapseWidth: UISettings.iconSizeDefault + UISettings.uiSpacing
     property int expandedWidth: UISettings.sidePanelWidth
     property string loaderSource: ""
-    property int iconSize: UISettings.iconSizeDefault
+    property int iconSize: Math.max(28, UISettings.iconSizeDefault - 4)
 
     property alias itemID: viewLoader.itemID
 
@@ -169,15 +169,15 @@ Rectangle
         id: gradientBorder
         x: sidePanelRoot.panelAlignment == Qt.AlignRight ? 0 : parent.width - width
         height: parent.height
-        color: "#141414"
+        color: UISettings.bgStrong
         width: collapseWidth
-        gradient: Gradient
+
+        Rectangle
         {
-            orientation: Gradient.Horizontal
-            GradientStop { position: 0; color: "#141414" }
-            GradientStop { position: 0.21; color: UISettings.bgStrong }
-            GradientStop { position: 0.79; color: UISettings.bgStrong }
-            GradientStop { position: 1; color: "#141414" }
+            x: sidePanelRoot.panelAlignment == Qt.AlignRight ? 0 : parent.width - 1
+            width: 1
+            height: parent.height
+            color: UISettings.borderColorDark
         }
 
         MouseArea

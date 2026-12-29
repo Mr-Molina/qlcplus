@@ -29,39 +29,42 @@ QtObject
     property real scalingFactor: 1.0
 
     /* Colors */
-    property color bgStronger:      "#161616"
-    property color bgStrong:        "#232323"
-    property color bgMedium:        "#333"
-    property color bgControl:       "#555"
-    property color bgLight:         "#6F6F6F"
-    property color bgLighter:       "#8F8F8F"
-    property color bgFixtureOdd:    "#414b41"
-    property color bgFixtureEven:   "#42444b"
+    property color bgStronger:      "#0F1115"
+    property color bgStrong:        "#171A21"
+    property color bgMedium:        "#1E222B"
+    property color bgControl:       "#282E3A"
+    property color bgLight:         "#343C4B"
+    property color bgLighter:       "#465063"
+    property color bgFixtureOdd:    "#232A27"
+    property color bgFixtureEven:   "#242833"
 
-    property color fgMain:          "white"
-    property color fgMedium:        "#888"
-    property color fgLight:         "#aaa"
+    property color fgMain:          "#E6EAF2"
+    property color fgMedium:        "#7D8798"
+    property color fgLight:         "#B3BCCB"
 
-    property color sectionHeader:     "#31456B"
-    property color sectionHeaderDiv:  "#22304a"
-    property color highlight:         "#0978FF"
-    property color highlightPressed:  "#044089"
-    property color hover:             "#B6B6B6"
-    property color selection:         "yellow"
-    property color activeDropArea:    "#9DFF52"
-    property color borderColorDark:   "#111"
+    property color sectionHeader:     "#25344D"
+    property color sectionHeaderDiv:  "#1B2638"
+    property color highlight:         "#2F81F7"
+    property color highlightPressed:  "#1F5FB8"
+    property color hover:             "#4B5568"
+    property color selection:         "#F2C94C"
+    property color activeDropArea:    "#56D364"
+    property color borderColorDark:   "#2A303C"
 
-    property color toolbarStartMain:  "#222"
-    property color toolbarStartSub:   "#333"
-    property color toolbarEnd:        "#111"
-    property color toolbarHoverStart: "#444"
-    property color toolbarHoverEnd:   "#171717"
+    property color toolbarStartMain:  "#1B1F27"
+    property color toolbarStartSub:   "#161A20"
+    property color toolbarEnd:        "#151820"
+    property color toolbarHoverStart: "#262C37"
+    property color toolbarHoverEnd:   "#20252E"
 
-    property color toolbarSelectionMain: "#12B4FF"
-    property color toolbarSelectionSub:  "yellow"
+    property color toolbarSelectionMain: "#2F81F7"
+    property color toolbarSelectionSub:  "#2F81F7"
+
+    readonly property bool isMobile: Qt.platform.os === "android" || Qt.platform.os === "ios"
+    readonly property real uiSpacing: Math.max(4, Math.round(screenPixelDensity * scalingFactor * 1.5))
 
     /* Sizes */
-    property int  textSizeDefault:  screenPixelDensity * scalingFactor * 4.5
+    property int  textSizeDefault:  screenPixelDensity * scalingFactor * (isMobile ? 4.5 : 3.8)
     property real iconSizeDefault:  screenPixelDensity * scalingFactor * 10 // more or less the size of a finger
     property real iconSizeMedium:   screenPixelDensity * scalingFactor * 8
     property real listItemHeight:   screenPixelDensity * scalingFactor * 7
